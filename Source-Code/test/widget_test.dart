@@ -28,6 +28,17 @@ void main() {
       )
       .first;
 
+  Future<void> selectExpiryDate(WidgetTester tester) async {
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    final dateButton = find.text('Select expiry date');
+    await tester.ensureVisible(dateButton);
+    await tester.tap(dateButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
@@ -45,6 +56,25 @@ void main() {
     expect(medicine.type, MedicineType.other);
     expect(medicine.strength, '25 mg');
     expect(medicine.storageLocation, isEmpty);
+  });
+
+  test('Medicine details and expiry dates persist in local storage', () async {
+    final medicine = Medicine(
+      id: 'persistent',
+      name: 'Persistent medicine',
+      type: MedicineType.tablet,
+      strength: '20 mg',
+      quantity: 5,
+      member: 'Me',
+      expiryDate: DateTime(2028, 4, 12),
+      storageLocation: 'Bathroom cabinet',
+    );
+
+    await LocalMedicineStorage().save([medicine]);
+
+    final restored = await LocalMedicineStorage().load();
+    expect(restored, hasLength(1));
+    expect(restored.single.toJson(), medicine.toJson());
   });
 
   testWidgets('All navigation destinations and shortcuts open their screens', (
@@ -118,6 +148,47 @@ void main() {
     expect(find.text('Quick reference'), findsOneWidget);
   });
 
+  testWidgets('Medicine form reports missing and invalid required details', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MedCabinetApp());
+    await tester.pumpAndSettle();
+    await tester.tap(navigationLabel('Medicines'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add medicine'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a medicine name'), findsOneWidget);
+    expect(find.text('Enter the medicine strength'), findsOneWidget);
+    expect(find.text('Enter where this medicine is stored'), findsOneWidget);
+    expect(find.text('Select an expiry date'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Test medicine');
+    await tester.enterText(find.byType(TextFormField).at(1), '10 mg');
+    await tester.enterText(find.byType(TextFormField).at(2), '-1');
+    await tester.enterText(find.byType(TextFormField).at(4), 'Cabinet shelf');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a whole number of 0 or more'), findsOneWidget);
+    expect(find.text('Select an expiry date'), findsOneWidget);
+    expect(await LocalMedicineStorage().load(), isEmpty);
+
+    await tester.enterText(find.byType(TextFormField).at(2), '0');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await selectExpiryDate(tester);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final savedMedicines = await LocalMedicineStorage().load();
+    expect(savedMedicines, hasLength(1));
+    expect(savedMedicines.single.quantity, 0);
+  });
+
   testWidgets('Adding a medicine saves it and updates family reminders', (
     tester,
   ) async {
@@ -141,6 +212,7 @@ void main() {
     await tester.tap(find.text('Capsule').last);
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
+    await selectExpiryDate(tester);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -154,21 +226,28 @@ void main() {
     expect(find.text('Capsule · 10 mg'), findsWidgets);
     expect(find.text('Stored in Hallway cabinet'), findsWidgets);
 
+    final searchField = find.byType(TextField);
+    expect(find.text('Search medicines by name'), findsOneWidget);
+    await tester.enterText(searchField, 'home test');
+    await tester.pump();
+    expect(find.text('Home test medicine'), findsWidgets);
+    await tester.enterText(searchField, 'capsule');
+    await tester.pump();
+    expect(find.text('No medicines found'), findsOneWidget);
+    await tester.enterText(searchField, 'not in cabinet');
+    await tester.pump();
+    expect(find.text('No medicines found'), findsOneWidget);
+    await tester.enterText(searchField, '');
+    await tester.pump();
+
     await tester.tap(navigationLabel('Home'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.descendant(
-        of: find.byType(HomeDashboardScreen),
-        matching: find.text('Home test medicine'),
-      ),
-      250,
-      scrollable: dashboardList(),
+    final totalMedicinesCard = find.ancestor(
+      of: find.text('Total medicines'),
+      matching: find.byType(Card),
     );
     expect(
-      find.descendant(
-        of: find.byType(HomeDashboardScreen),
-        matching: find.text('Home test medicine'),
-      ),
+      find.descendant(of: totalMedicinesCard, matching: find.text('1')),
       findsOneWidget,
     );
     expect(find.text('Low stock'), findsWidgets);
@@ -181,7 +260,7 @@ void main() {
         of: find.byType(AlertsScreen),
         matching: find.text('Home test medicine'),
       ),
-      findsOneWidget,
+      findsWidgets,
     );
   });
 
@@ -349,6 +428,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(4), 'Kitchen');
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
+    await selectExpiryDate(tester);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -380,14 +460,53 @@ void main() {
       ),
       findsOneWidget,
     );
+    final savedMedicine = (await LocalMedicineStorage().load()).single;
+    expect(savedMedicine.name, 'Updated name');
+    expect(savedMedicine.strength, '8 mg');
+    expect(savedMedicine.quantity, 8);
+    expect(savedMedicine.storageLocation, 'Bathroom shelf');
 
     await tester.tap(find.byTooltip('Medicine options'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove'));
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+    expect(find.text('Delete medicine?'), findsOneWidget);
+    expect(
+      find.text(
+        'Delete Updated name from your cabinet? This cannot be undone.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Updated name'), findsWidgets);
+    expect(await LocalMedicineStorage().load(), hasLength(1));
+
+    await tester.tap(find.byTooltip('Medicine options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Updated name'), findsNothing);
     expect(await LocalMedicineStorage().load(), isEmpty);
+
+    await tester.tap(navigationLabel('Home'));
+    await tester.pumpAndSettle();
+    for (final label in [
+      'Total medicines',
+      'Low stock',
+      'Expiring soon',
+      'Expired',
+    ]) {
+      final statCard = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(Card),
+      );
+      expect(
+        find.descendant(of: statCard, matching: find.text('0')),
+        findsOneWidget,
+      );
+    }
   });
 }

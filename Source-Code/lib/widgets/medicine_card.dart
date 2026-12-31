@@ -93,7 +93,7 @@ class MedicineCard extends StatelessWidget {
                     choice == 'edit' ? onEdit!() : onDelete!(),
                 itemBuilder: (context) => const [
                   PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  PopupMenuItem(value: 'delete', child: Text('Remove')),
+                  PopupMenuItem(value: 'delete', child: Text('Delete')),
                 ],
               ),
           ],

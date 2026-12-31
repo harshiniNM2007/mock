@@ -28,14 +28,10 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final query = _query.trim().toLowerCase();
     final visibleMedicines =
         widget.medicines.where((medicine) {
-          final query = _query.trim().toLowerCase();
-          return medicine.name.toLowerCase().contains(query) ||
-              medicine.member.toLowerCase().contains(query) ||
-              medicine.type.label.toLowerCase().contains(query) ||
-              medicine.strength.toLowerCase().contains(query) ||
-              medicine.storageLocation.toLowerCase().contains(query);
+          return medicine.name.toLowerCase().contains(query);
         }).toList()..sort(
           (first, second) =>
               first.name.toLowerCase().compareTo(second.name.toLowerCase()),
@@ -78,13 +74,13 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
           TextField(
             onChanged: (value) => setState(() => _query = value),
             decoration: InputDecoration(
-              hintText: 'Search medicines or family',
+              hintText: 'Search medicines by name',
               prefixIcon: const Icon(Icons.search),
             ),
           ),
           const SizedBox(height: 14),
           if (visibleMedicines.isEmpty)
-            _EmptyCabinet(isSearching: _query.isNotEmpty)
+            _EmptyCabinet(isSearching: query.isNotEmpty)
           else
             ...visibleMedicines.map(
               (medicine) => Padding(
@@ -189,14 +185,14 @@ class _EmptyCabinet extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            isSearching ? 'No matching medicines' : 'Your cabinet is ready',
+            isSearching ? 'No medicines found' : 'Your cabinet is ready',
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 5),
           Text(
             isSearching
-                ? 'Try another name or family member.'
+                ? 'Try another medicine name.'
                 : 'Add a medicine to keep the household organized.',
             textAlign: TextAlign.center,
             style: TextStyle(

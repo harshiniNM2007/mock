@@ -19,7 +19,7 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
   late final TextEditingController _memberController;
   late final TextEditingController _storageLocationController;
   late MedicineType _type;
-  late DateTime _expiryDate;
+  DateTime? _expiryDate;
 
   @override
   void initState() {
@@ -35,8 +35,7 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
       text: medicine?.storageLocation ?? '',
     );
     _type = medicine?.type ?? MedicineType.tablet;
-    _expiryDate =
-        medicine?.expiryDate ?? DateTime.now().add(const Duration(days: 180));
+    _expiryDate = medicine?.expiryDate;
   }
 
   @override
@@ -99,7 +98,7 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
                 validator: (value) {
                   final quantity = int.tryParse(value ?? '');
                   return quantity == null || quantity < 0
-                      ? 'Enter a quantity of 0 or more'
+                      ? 'Enter a whole number of 0 or more'
                       : null;
                 },
               ),
@@ -124,19 +123,48 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
                     ? 'Enter where this medicine is stored'
                     : null,
               ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Expiry date',
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-              ),
-              const SizedBox(height: 4),
-              OutlinedButton.icon(
-                onPressed: _chooseExpiryDate,
-                icon: const Icon(Icons.calendar_today_outlined),
-                label: Text(_formatDate(_expiryDate)),
+              FormField<DateTime>(
+                initialValue: _expiryDate,
+                validator: (date) =>
+                    date == null ? 'Select an expiry date' : null,
+                builder: (field) {
+                  final theme = Theme.of(context);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Expiry date *',
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      OutlinedButton.icon(
+                        onPressed: () => _chooseExpiryDate(field),
+                        icon: const Icon(Icons.calendar_today_outlined),
+                        label: Text(
+                          field.value == null
+                              ? 'Select expiry date'
+                              : _formatDate(field.value!),
+                        ),
+                      ),
+                      if (field.hasError) ...[
+                        const SizedBox(height: 4),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 12),
+                          child: Text(
+                            field.errorText!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
             ],
           ),
@@ -152,21 +180,24 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
     );
   }
 
-  Future<void> _chooseExpiryDate() async {
+  Future<void> _chooseExpiryDate(FormFieldState<DateTime> field) async {
     final today = DateTime.now();
     final selectedDate = await showDatePicker(
       context: context,
-      initialDate: _expiryDate.isBefore(today) ? today : _expiryDate,
+      initialDate: _expiryDate ?? today,
       firstDate: DateTime(today.year - 20),
       lastDate: DateTime(today.year + 30),
     );
-    if (selectedDate != null) {
-      setState(() => _expiryDate = selectedDate);
+    if (selectedDate != null && mounted) {
+      _expiryDate = selectedDate;
+      field.didChange(selectedDate);
     }
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
+    final expiryDate = _expiryDate;
+    if (expiryDate == null) return;
 
     final current = widget.medicine;
     Navigator.pop(
@@ -178,11 +209,7 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
         strength: _strengthController.text.trim(),
         quantity: int.parse(_quantityController.text),
         member: _memberController.text.trim(),
-        expiryDate: DateTime(
-          _expiryDate.year,
-          _expiryDate.month,
-          _expiryDate.day,
-        ),
+        expiryDate: DateTime(expiryDate.year, expiryDate.month, expiryDate.day),
         storageLocation: _storageLocationController.text.trim(),
       ),
     );

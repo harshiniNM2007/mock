@@ -145,8 +145,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove medicine?'),
-        content: Text('Remove ${medicine.name} from your cabinet?'),
+        title: const Text('Delete medicine?'),
+        content: Text(
+          'Delete ${medicine.name} from your cabinet? This cannot be undone.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -154,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Remove'),
+            child: const Text('Delete'),
           ),
         ],
       ),
