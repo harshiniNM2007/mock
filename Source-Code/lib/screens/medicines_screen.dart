@@ -33,7 +33,9 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
           final query = _query.trim().toLowerCase();
           return medicine.name.toLowerCase().contains(query) ||
               medicine.member.toLowerCase().contains(query) ||
-              medicine.dosage.toLowerCase().contains(query);
+              medicine.type.label.toLowerCase().contains(query) ||
+              medicine.strength.toLowerCase().contains(query) ||
+              medicine.storageLocation.toLowerCase().contains(query);
         }).toList()..sort(
           (first, second) =>
               first.name.toLowerCase().compareTo(second.name.toLowerCase()),

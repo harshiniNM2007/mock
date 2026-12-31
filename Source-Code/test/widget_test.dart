@@ -32,6 +32,21 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  test('Older saved medicine records remain readable', () {
+    final medicine = Medicine.fromJson({
+      'id': 'legacy',
+      'name': 'Legacy medicine',
+      'dosage': '25 mg',
+      'quantity': 4,
+      'member': 'Me',
+      'expiryDate': '2027-01-15T00:00:00.000',
+    });
+
+    expect(medicine.type, MedicineType.other);
+    expect(medicine.strength, '25 mg');
+    expect(medicine.storageLocation, isEmpty);
+  });
+
   testWidgets('All navigation destinations and shortcuts open their screens', (
     tester,
   ) async {
@@ -120,6 +135,12 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), '10 mg');
     await tester.enterText(find.byType(TextFormField).at(2), '2');
     await tester.enterText(find.byType(TextFormField).at(3), 'Alex');
+    await tester.enterText(find.byType(TextFormField).at(4), 'Hallway cabinet');
+    await tester.tap(find.byType(DropdownButtonFormField<MedicineType>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Capsule').last);
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -127,6 +148,11 @@ void main() {
     final savedMedicines = await LocalMedicineStorage().load();
     expect(savedMedicines, hasLength(1));
     expect(savedMedicines.single.member, 'Alex');
+    expect(savedMedicines.single.type, MedicineType.capsule);
+    expect(savedMedicines.single.strength, '10 mg');
+    expect(savedMedicines.single.storageLocation, 'Hallway cabinet');
+    expect(find.text('Capsule · 10 mg'), findsWidgets);
+    expect(find.text('Stored in Hallway cabinet'), findsWidgets);
 
     await tester.tap(navigationLabel('Home'));
     await tester.pumpAndSettle();
@@ -167,34 +193,42 @@ void main() {
       Medicine(
         id: 'expired',
         name: 'Expired medicine',
-        dosage: '',
+        type: MedicineType.tablet,
+        strength: '10 mg',
         quantity: 2,
         member: 'Me',
         expiryDate: today.subtract(const Duration(days: 4)),
+        storageLocation: 'Kitchen cabinet',
       ),
       Medicine(
         id: 'expiring',
         name: 'Expiring medicine',
-        dosage: '',
+        type: MedicineType.capsule,
+        strength: '20 mg',
         quantity: 8,
         member: 'Me',
         expiryDate: today.add(const Duration(days: 8)),
+        storageLocation: 'Kitchen cabinet',
       ),
       Medicine(
         id: 'low',
         name: 'Low stock medicine',
-        dosage: '',
+        type: MedicineType.liquid,
+        strength: '5 ml',
         quantity: 3,
         member: 'Me',
         expiryDate: today.add(const Duration(days: 180)),
+        storageLocation: 'Fridge',
       ),
       Medicine(
         id: 'normal',
         name: 'Regular medicine',
-        dosage: '',
+        type: MedicineType.tablet,
+        strength: '50 mg',
         quantity: 12,
         member: 'Me',
         expiryDate: today.add(const Duration(days: 180)),
+        storageLocation: 'Bedroom drawer',
       ),
     ]);
 
@@ -310,7 +344,11 @@ void main() {
     await tester.tap(find.text('Add medicine'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'First name');
+    await tester.enterText(find.byType(TextFormField).at(1), '5 mg');
     await tester.enterText(find.byType(TextFormField).at(2), '4');
+    await tester.enterText(find.byType(TextFormField).at(4), 'Kitchen');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -327,7 +365,11 @@ void main() {
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'Updated name');
+    await tester.enterText(find.byType(TextFormField).at(1), '8 mg');
     await tester.enterText(find.byType(TextFormField).at(2), '8');
+    await tester.enterText(find.byType(TextFormField).at(4), 'Bathroom shelf');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Updated name'), findsWidgets);

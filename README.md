@@ -30,7 +30,7 @@ The five destinations use a Material navigation bar. Home shortcuts open their m
 
 ### Medicine model
 
-`Medicine` is the persisted record: `id`, `name`, `dosage` (optional notes/strength), `quantity`, `member`, and `expiryDate`. It owns JSON serialization and date-based expiry helpers. Family sections are derived from the `member` values, so no duplicated family inventory is stored.
+`Medicine` is the persisted record: `id`, `name`, `type`, `strength`, `quantity`, `member`, `expiryDate`, and `storageLocation`. It owns JSON serialization and date-based expiry helpers. Older locally saved records are read with safe defaults for the newly added fields. Family sections are derived from the `member` values, so no duplicated family inventory is stored.
 
 ### Source layout
 

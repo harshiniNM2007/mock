@@ -14,9 +14,11 @@ class MedicineFormDialog extends StatefulWidget {
 class _MedicineFormDialogState extends State<MedicineFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
-  late final TextEditingController _dosageController;
+  late final TextEditingController _strengthController;
   late final TextEditingController _quantityController;
   late final TextEditingController _memberController;
+  late final TextEditingController _storageLocationController;
+  late MedicineType _type;
   late DateTime _expiryDate;
 
   @override
@@ -24,11 +26,15 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
     super.initState();
     final medicine = widget.medicine;
     _nameController = TextEditingController(text: medicine?.name ?? '');
-    _dosageController = TextEditingController(text: medicine?.dosage ?? '');
+    _strengthController = TextEditingController(text: medicine?.strength ?? '');
     _quantityController = TextEditingController(
       text: '${medicine?.quantity ?? 1}',
     );
     _memberController = TextEditingController(text: medicine?.member ?? 'Me');
+    _storageLocationController = TextEditingController(
+      text: medicine?.storageLocation ?? '',
+    );
+    _type = medicine?.type ?? MedicineType.tablet;
     _expiryDate =
         medicine?.expiryDate ?? DateTime.now().add(const Duration(days: 180));
   }
@@ -36,9 +42,10 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
   @override
   void dispose() {
     _nameController.dispose();
-    _dosageController.dispose();
+    _strengthController.dispose();
     _quantityController.dispose();
     _memberController.dispose();
+    _storageLocationController.dispose();
     super.dispose();
   }
 
@@ -61,11 +68,27 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
                     ? 'Enter a medicine name'
                     : null,
               ),
+              DropdownButtonFormField<MedicineType>(
+                initialValue: _type,
+                decoration: const InputDecoration(labelText: 'Medicine type'),
+                items: MedicineType.values
+                    .map(
+                      (type) => DropdownMenuItem(
+                        value: type,
+                        child: Text(type.label),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (type) {
+                  if (type != null) setState(() => _type = type);
+                },
+              ),
               TextFormField(
-                controller: _dosageController,
-                decoration: const InputDecoration(
-                  labelText: 'Strength / notes (optional)',
-                ),
+                controller: _strengthController,
+                decoration: const InputDecoration(labelText: 'Strength'),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter the medicine strength'
+                    : null,
               ),
               TextFormField(
                 controller: _quantityController,
@@ -88,6 +111,17 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
                 ),
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Enter a family member'
+                    : null,
+              ),
+              TextFormField(
+                controller: _storageLocationController,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Storage location',
+                  hintText: 'e.g. Hallway cabinet',
+                ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter where this medicine is stored'
                     : null,
               ),
               const SizedBox(height: 12),
@@ -140,7 +174,8 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
       Medicine(
         id: current?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
-        dosage: _dosageController.text.trim(),
+        type: _type,
+        strength: _strengthController.text.trim(),
         quantity: int.parse(_quantityController.text),
         member: _memberController.text.trim(),
         expiryDate: DateTime(
@@ -148,6 +183,7 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
           _expiryDate.month,
           _expiryDate.day,
         ),
+        storageLocation: _storageLocationController.text.trim(),
       ),
     );
   }

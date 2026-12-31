@@ -54,20 +54,27 @@ class MedicineCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (medicine.dosage.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      medicine.dosage,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${medicine.type.label} · ${medicine.strength}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                  ],
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     'For ${medicine.member}  ·  ${medicine.quantity} left',
                     style: theme.textTheme.bodySmall,
                   ),
+                  if (medicine.storageLocation.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Stored in ${medicine.storageLocation}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   Text(
                     expiryLabel,
