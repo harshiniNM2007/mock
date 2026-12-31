@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fc58ad0] - 2026-12-31 15:05:03 IST
+
+- **Progression**: `a95a8d8` --> `fc58ad0`
+- **Old Commit Hash**: `a95a8d8`
+- **New Commit Hash**: `fc58ad0`
+- **Timestamp (IST)**: `2026-12-31 15:05:03 IST`
+- **Commit Message**: `feat: build MedCabinet family medicine manager`
+
+### Progression Summary
+Replaced the rainwater-calculator scaffold with MedCabinet, a family medicine organizer with local inventory storage.
+Added Home, Medicines, First Aid, Alerts and Settings destinations with shared blue-and-white styling.
+Added dashboard counts for saved, expiring, expired and low-stock medicines, medicine cards, and disposal guidance.
+Updated project metadata and documentation, with widget tests for navigation, storage, inventory and dashboard statistics.
+
+### Keylogger Report
+The latest Windows log file `2026-12-31__15-02-28.log` exists; its contents were not read.
+Keylogger logs were excluded from the MedCabinet commit.
+No log-to-change comparison was performed to avoid accessing recorded keystrokes.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
