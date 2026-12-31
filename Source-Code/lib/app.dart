@@ -1,49 +1,51 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'providers/medicine_provider.dart';
+import 'repositories/medicine_repository.dart';
+import 'screens/home_screen.dart';
+import 'services/local_medicine_storage.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class MedCabinetApp extends StatefulWidget {
+  const MedCabinetApp({super.key, this.repository});
+
+  final MedicineRepository? repository;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<MedCabinetApp> createState() => _MedCabinetAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
-  int _selectedIndex = 0;
+class _MedCabinetAppState extends State<MedCabinetApp> {
+  late final MedicineProvider _medicineProvider;
+  bool _isDarkMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _medicineProvider = MedicineProvider(
+      widget.repository ?? LocalMedicineStorage(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _medicineProvider.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
-
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: 'MedCabinet',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
+      themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      themeAnimationDuration: Duration.zero,
+      home: HomeScreen(
+        medicineProvider: _medicineProvider,
+        isDarkMode: _isDarkMode,
+        onDarkModeChanged: (value) => setState(() => _isDarkMode = value),
       ),
     );
   }

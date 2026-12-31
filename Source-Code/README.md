@@ -1,20 +1,30 @@
-# Source-Code/
+# MedCabinet Flutter app
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+The app source is in `lib/`, arranged by responsibility:
+
+```text
+lib/
+  app.dart
+  models/
+  providers/
+  repositories/
+  screens/       Home shell, Cabinet, Reminders, Family
+  services/      Local SharedPreferences adapter
+  theme/
+  widgets/       Reusable medicine card and form
+```
+
+`MedicineProvider` coordinates UI state through the `MedicineRepository`
+contract. `LocalMedicineStorage` provides its on-device implementation. The
+top-level README describes the screen flow and medicine fields.
+
+Run all commands from this directory:
 
 ```powershell
-cd Source-Code
 flutter pub get
-flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
-flutter build apk --release
+flutter run
+flutter analyze
+flutter test
 ```
 
-## Starting a new project here
-
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-
+For Chrome, run `flutter run -d chrome`. For an Android device, install the Android SDK and start an emulator or connect a device first.
