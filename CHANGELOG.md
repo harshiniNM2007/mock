@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6a85c30] - 2026-12-31 15:30:18 IST
+
+- **Progression**: `fc58ad0` --> `398aa40` --> `6a85c30`
+- **Old Commit Hash**: `fc58ad0`
+- **New Commit Hash**: `6a85c30`
+- **Timestamp (IST)**: `2026-12-31 15:30:18 IST`
+- **Commit Message**: `feat: capture medicine type strength and storage details`
+
+### Progression Summary
+Added medicine type, strength, and storage location to the medicine form and saved record.
+Kept quantity, expiry date, and family member fields and displayed the details in medicine cards.
+Preserved compatibility with older locally saved records by reading their previous dosage value as strength.
+Added widget coverage for saving the new details and compatibility coverage for older records.
+
+### Keylogger Report
+The latest Windows log file `2026-12-31__15-02-28.log` exists; its contents were not read.
+Keylogger logs were excluded from the medicine-details commit.
+No log-to-change comparison was performed to avoid accessing recorded keystrokes.
+
+---
+
 ## [fc58ad0] - 2026-12-31 15:05:03 IST
 
 - **Progression**: `a95a8d8` --> `fc58ad0`
