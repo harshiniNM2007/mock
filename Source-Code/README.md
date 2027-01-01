@@ -18,6 +18,12 @@ lib/
 contract. `LocalMedicineStorage` provides its on-device implementation. The
 top-level README describes the screen flow and medicine fields.
 
+The Medicines screen supports name search, type and status filters, and sorting
+by expiry date or quantity. Expired and expiring-soon medicines are grouped
+separately. The medicine form can scan a package barcode with the device camera;
+the scanned value stays editable, and all other details can still be entered
+manually. Medicine and barcode data remain stored locally.
+
 Run all commands from this directory:
 
 ```powershell

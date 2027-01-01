@@ -33,6 +33,7 @@ class Medicine {
     required this.member,
     required this.expiryDate,
     required this.storageLocation,
+    this.barcode = '',
   });
 
   final String id;
@@ -43,6 +44,7 @@ class Medicine {
   final String member;
   final DateTime expiryDate;
   final String storageLocation;
+  final String barcode;
 
   bool get isExpired => expiryDate.isBefore(DateTime.now().dateOnly);
 
@@ -72,6 +74,7 @@ class Medicine {
     'member': member,
     'expiryDate': expiryDate.toIso8601String(),
     'storageLocation': storageLocation,
+    'barcode': barcode,
   };
 
   factory Medicine.fromJson(Map<String, dynamic> json) => Medicine(
@@ -83,6 +86,7 @@ class Medicine {
     member: json['member'] as String,
     expiryDate: DateTime.parse(json['expiryDate'] as String).dateOnly,
     storageLocation: json['storageLocation'] as String? ?? '',
+    barcode: json['barcode'] as String? ?? '',
   );
 }
 

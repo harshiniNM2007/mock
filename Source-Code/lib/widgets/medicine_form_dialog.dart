@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/medicine.dart';
+import '../screens/barcode_scanner_screen.dart';
 
 class MedicineFormDialog extends StatefulWidget {
   const MedicineFormDialog({super.key, this.medicine});
@@ -18,6 +19,7 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
   late final TextEditingController _quantityController;
   late final TextEditingController _memberController;
   late final TextEditingController _storageLocationController;
+  late final TextEditingController _barcodeController;
   late MedicineType _type;
   DateTime? _expiryDate;
 
@@ -34,6 +36,7 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
     _storageLocationController = TextEditingController(
       text: medicine?.storageLocation ?? '',
     );
+    _barcodeController = TextEditingController(text: medicine?.barcode ?? '');
     _type = medicine?.type ?? MedicineType.tablet;
     _expiryDate = medicine?.expiryDate;
   }
@@ -45,6 +48,7 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
     _quantityController.dispose();
     _memberController.dispose();
     _storageLocationController.dispose();
+    _barcodeController.dispose();
     super.dispose();
   }
 
@@ -123,6 +127,21 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
                     ? 'Enter where this medicine is stored'
                     : null,
               ),
+              TextFormField(
+                controller: _barcodeController,
+                keyboardType: TextInputType.text,
+                decoration: const InputDecoration(
+                  labelText: 'Barcode (optional)',
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: _scanBarcode,
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: const Text('Scan barcode'),
+                ),
+              ),
               FormField<DateTime>(
                 initialValue: _expiryDate,
                 validator: (date) =>
@@ -194,6 +213,16 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
     }
   }
 
+  Future<void> _scanBarcode() async {
+    FocusScope.of(context).unfocus();
+    final barcode = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
+    );
+    if (barcode != null && mounted) {
+      _barcodeController.text = barcode;
+    }
+  }
+
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     final expiryDate = _expiryDate;
@@ -211,6 +240,7 @@ class _MedicineFormDialogState extends State<MedicineFormDialog> {
         member: _memberController.text.trim(),
         expiryDate: DateTime(expiryDate.year, expiryDate.month, expiryDate.day),
         storageLocation: _storageLocationController.text.trim(),
+        barcode: _barcodeController.text.trim(),
       ),
     );
   }

@@ -75,6 +75,15 @@ class MedicineCard extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (medicine.barcode.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Barcode ${medicine.barcode}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   Text(
                     expiryLabel,
