@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4873ce4] - 2027-01-01 12:12:12 IST
+
+- **Progression**: `838ed8a` --> `9f91c19` --> `4873ce4`
+- **Old Commit Hash**: `838ed8a` (changelog commit: `9f91c19`)
+- **New Commit Hash**: `4873ce4`
+- **Timestamp (IST)**: `2027-01-01 12:12:12 IST`
+- **Commit Message**: `fix: show all medicine expiry warnings`
+
+### Progression Summary
+Separated expired medicines and those expiring within 30 days into distinct Alerts sections.
+Added a later-expiry section so the Alerts screen lists every saved medicine's expiry information.
+Made expiry warnings include the date and a clear countdown, including singular-day and due-today labels.
+Added widget coverage for expired, expiring-soon, and later expiry dates.
+
+### Keylogger Report
+Untracked Windows keylogger logs exist; their contents were not read.
+Keylogger logs were excluded from the MedCabinet commit.
+No log-to-change comparison was performed.
+
+---
+
 ## [838ed8a] - 2027-01-01 11:57:16 IST
 
 - **Progression**: `078e80e` --> `4dea149` --> `838ed8a`
