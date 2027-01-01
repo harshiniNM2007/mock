@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [838ed8a] - 2027-01-01 11:57:16 IST
+
+- **Progression**: `078e80e` --> `4dea149` --> `838ed8a`
+- **Old Commit Hash**: `078e80e` (changelog commit: `4dea149`)
+- **New Commit Hash**: `838ed8a`
+- **Timestamp (IST)**: `2027-01-01 11:57:16 IST`
+- **Commit Message**: `feat: add medicine filters and barcode scanning`
+
+### Progression Summary
+Added medicine category and status filters, separate expiry groups, and sorting by expiry date or quantity.
+Added camera barcode scanning with an editable barcode value and manual entry fallback.
+Persisted barcodes locally, kept older medicine records compatible, and displayed saved barcode values on cards.
+Added tests for filters, sorting, barcode persistence, and existing inventory workflows.
+
+### Keylogger Report
+Untracked Windows keylogger logs exist; their contents were not read.
+Keylogger logs were excluded from the MedCabinet commit.
+No log-to-change comparison was performed.
+
+---
+
 ## [078e80e] - 2027-01-01 11:10:51 IST
 
 - **Progression**: `6a85c30` --> `3d13f85` --> `078e80e`
