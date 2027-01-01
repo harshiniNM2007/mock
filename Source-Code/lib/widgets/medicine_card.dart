@@ -25,9 +25,9 @@ class MedicineCard extends StatelessWidget {
     final expiryLabel = medicine.isExpired
         ? 'Expired ${_formatDate(medicine.expiryDate)}'
         : medicine.daysUntilExpiry == 0
-        ? 'Expires today'
+        ? 'Expires today · ${_formatDate(medicine.expiryDate)}'
         : medicine.daysUntilExpiry <= 30
-        ? 'Expires in ${medicine.daysUntilExpiry} days'
+        ? 'Expires in ${medicine.daysUntilExpiry} ${medicine.daysUntilExpiry == 1 ? 'day' : 'days'} · ${_formatDate(medicine.expiryDate)}'
         : 'Expires ${_formatDate(medicine.expiryDate)}';
 
     return Card(

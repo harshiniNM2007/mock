@@ -28,6 +28,31 @@ void main() {
       )
       .first;
 
+  Finder alertsList() => find
+      .descendant(
+        of: find.byType(AlertsScreen),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+
+  String formatDate(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
   Future<void> selectExpiryDate(WidgetTester tester) async {
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
@@ -290,6 +315,11 @@ void main() {
 
     await tester.tap(navigationLabel('Alerts'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Running low'),
+      200,
+      scrollable: alertsList(),
+    );
     expect(find.text('Running low'), findsOneWidget);
     expect(
       find.descendant(
@@ -456,6 +486,87 @@ void main() {
       scrollable: dashboardList(),
     );
     expect(find.text('Low stock medicine'), findsOneWidget);
+  });
+
+  testWidgets('Alerts shows separate expiry warnings and every expiry date', (
+    tester,
+  ) async {
+    final today = DateTime.now();
+    final expiredDate = today.subtract(const Duration(days: 3));
+    final expiringDate = today.add(const Duration(days: 5));
+    final laterDate = today.add(const Duration(days: 90));
+    await LocalMedicineStorage().save([
+      Medicine(
+        id: 'expired-alert',
+        name: 'Expired alert medicine',
+        type: MedicineType.tablet,
+        strength: '10 mg',
+        quantity: 8,
+        member: 'Me',
+        expiryDate: expiredDate,
+        storageLocation: 'Cabinet',
+      ),
+      Medicine(
+        id: 'soon-alert',
+        name: 'Soon alert medicine',
+        type: MedicineType.capsule,
+        strength: '20 mg',
+        quantity: 8,
+        member: 'Me',
+        expiryDate: expiringDate,
+        storageLocation: 'Cabinet',
+      ),
+      Medicine(
+        id: 'later-alert',
+        name: 'Later expiry medicine',
+        type: MedicineType.liquid,
+        strength: '5 ml',
+        quantity: 8,
+        member: 'Me',
+        expiryDate: laterDate,
+        storageLocation: 'Fridge',
+      ),
+    ]);
+
+    await tester.pumpWidget(const MedCabinetApp());
+    await tester.pumpAndSettle();
+    await tester.tap(navigationLabel('Alerts'));
+    await tester.pumpAndSettle();
+
+    for (final section in [
+      'Expired medicines',
+      'Expiring soon (next 30 days)',
+      'Upcoming expiry dates',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(section),
+        200,
+        scrollable: alertsList(),
+      );
+      expect(find.text(section), findsOneWidget);
+    }
+
+    await tester.scrollUntilVisible(
+      find.text('Expired alert medicine'),
+      200,
+      scrollable: alertsList(),
+    );
+    expect(find.text('Expired ${formatDate(expiredDate)}'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Soon alert medicine'),
+      200,
+      scrollable: alertsList(),
+    );
+    expect(
+      find.text('Expires in 5 days · ${formatDate(expiringDate)}'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Later expiry medicine'),
+      200,
+      scrollable: alertsList(),
+    );
+    expect(find.text('Expires ${formatDate(laterDate)}'), findsOneWidget);
   });
 
   testWidgets('Medicine category, status, and sort filters work together', (

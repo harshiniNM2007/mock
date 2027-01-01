@@ -19,13 +19,17 @@ class AlertsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final expiring =
-        medicines
-            .where((medicine) => medicine.isExpired || medicine.isExpiringSoon)
-            .toList()
-          ..sort(
-            (first, second) => first.expiryDate.compareTo(second.expiryDate),
-          );
+    final expired = _sortedByExpiry(
+      medicines.where((medicine) => medicine.isExpired).toList(),
+    );
+    final expiringSoon = _sortedByExpiry(
+      medicines.where((medicine) => medicine.isExpiringSoon).toList(),
+    );
+    final upcomingExpiry = _sortedByExpiry(
+      medicines
+          .where((medicine) => !medicine.isExpired && !medicine.isExpiringSoon)
+          .toList(),
+    );
     final lowStock = medicines.where((medicine) => medicine.isLowStock).toList()
       ..sort((first, second) => first.quantity.compareTo(second.quantity));
 
@@ -39,31 +43,27 @@ class AlertsScreen extends StatelessWidget {
             icon: Icons.notifications_active_outlined,
           ),
           const SizedBox(height: 24),
-          if (expiring.isEmpty && lowStock.isEmpty)
+          if (medicines.isEmpty)
             const _ReminderEmptyState()
           else ...[
-            _SectionTitle(
-              title: 'Expiry to check',
-              count: expiring.length,
+            ..._expirySection(
+              title: 'Expired medicines',
               icon: Icons.event_busy_outlined,
+              medicines: expired,
+              emptyMessage: 'No expired medicines.',
             ),
-            const SizedBox(height: 10),
-            if (expiring.isEmpty)
-              const _QuietMessage(
-                message: 'No medicines expiring in the next 30 days.',
-              )
-            else
-              ...expiring.map(
-                (medicine) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: MedicineCard(
-                    medicine: medicine,
-                    onEdit: () => onEdit(medicine),
-                    onDelete: () => onDelete(medicine),
-                  ),
-                ),
-              ),
-            const SizedBox(height: 18),
+            ..._expirySection(
+              title: 'Expiring soon (next 30 days)',
+              icon: Icons.event_outlined,
+              medicines: expiringSoon,
+              emptyMessage: 'No medicines expiring in the next 30 days.',
+            ),
+            ..._expirySection(
+              title: 'Upcoming expiry dates',
+              icon: Icons.calendar_month_outlined,
+              medicines: upcomingExpiry,
+              emptyMessage: 'No later expiry dates to show.',
+            ),
             _SectionTitle(
               title: 'Running low',
               count: lowStock.length,
@@ -97,6 +97,35 @@ class AlertsScreen extends StatelessWidget {
       ),
     );
   }
+
+  List<Widget> _expirySection({
+    required String title,
+    required IconData icon,
+    required List<Medicine> medicines,
+    required String emptyMessage,
+  }) {
+    return [
+      _SectionTitle(title: title, count: medicines.length, icon: icon),
+      const SizedBox(height: 10),
+      if (medicines.isEmpty)
+        _QuietMessage(message: emptyMessage)
+      else
+        ...medicines.map(
+          (medicine) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: MedicineCard(
+              medicine: medicine,
+              onEdit: () => onEdit(medicine),
+              onDelete: () => onDelete(medicine),
+            ),
+          ),
+        ),
+      const SizedBox(height: 18),
+    ];
+  }
+
+  List<Medicine> _sortedByExpiry(List<Medicine> records) => records
+    ..sort((first, second) => first.expiryDate.compareTo(second.expiryDate));
 }
 
 class _SectionTitle extends StatelessWidget {
