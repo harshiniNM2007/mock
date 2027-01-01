@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [078e80e] - 2027-01-01 11:10:51 IST
+
+- **Progression**: `6a85c30` --> `3d13f85` --> `078e80e`
+- **Old Commit Hash**: `6a85c30` (changelog commit: `3d13f85`)
+- **New Commit Hash**: `078e80e`
+- **Timestamp (IST)**: `2027-01-01 11:10:51 IST`
+- **Commit Message**: `feat: improve medicine search and inventory actions`
+
+### Progression Summary
+Added clear medicine-form validation and immediate, case-insensitive search by medicine name.
+Clarified card deletion with a confirmation dialog and verified local deletion and dashboard refresh.
+Verified medicine details and expiry dates persist locally, and edits update saved records and the visible list.
+Added widget tests covering validation, search, editing, deletion, persistence, and statistics.
+
+### Keylogger Report
+Windows keylogger logs exist; their contents were not read.
+Keylogger logs were excluded from the MedCabinet commit.
+No log-to-change comparison was performed.
+
+---
+
 ## [6a85c30] - 2026-12-31 15:30:18 IST
 
 - **Progression**: `fc58ad0` --> `398aa40` --> `6a85c30`
